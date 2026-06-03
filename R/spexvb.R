@@ -131,6 +131,14 @@ spexvb <- function(
       } else {
       as.numeric(approximate_posterior$mu[1:p])
     }, # unscale mu
+    sigma = {
+      # Slab posterior SD of b_j given s_j = 1. In the spexvb model
+      # sigma_j^2 = 1 / (tau_e * (x_j'x_j + tau_b)); valid at convergence,
+      # where the global alpha has settled to 1. The marginal posterior SD of
+      # beta_j is sqrt(omega*sigma^2 + omega*(1 - omega)*mu^2).
+      sigma_cs <- 1 / sqrt(tau_e * (colSums(X_cs^2) + approximate_posterior$tau_b))
+      if (standardize) sigma_cs / sigma_estimate else sigma_cs
+    },
     omega_0 = omega_0,
     omega = as.numeric(approximate_posterior$omega[1:p]),
     beta = beta,

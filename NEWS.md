@@ -1,5 +1,19 @@
 # spexvb (development version)
 
+## spexvb 0.1.0.9001
+
+### Output
+
+* `spexvb()` now returns `sigma`, the slab posterior standard deviation of each
+  coefficient (length `p`). The marginal posterior SD of `beta_j` is
+  `sqrt(omega*sigma^2 + omega*(1 - omega)*mu^2)`.
+
+### Fixes
+
+* `get.initials()` now respects a user-supplied `tau_e` instead of always
+  re-estimating it, so a known error precision is held fixed (as the
+  documentation already stated). The algorithm is unchanged.
+
 ## spexvb 0.1.0.9000
 
 ### Performance

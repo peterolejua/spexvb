@@ -86,7 +86,8 @@ get.initials <- function(
 
     noise_sd <- sqrt(sum((Y - yhat)^2)/(length(Y) - nz_min - 1))
 
-    tau_e <- 1/noise_sd^2
+    # Respect a known tau_e if the user supplied one; only estimate when NULL.
+    if (is.null(tau_e)) tau_e <- 1/noise_sd^2
 
     s_hat <- max(c(nz_min,1))
 
