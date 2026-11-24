@@ -32,7 +32,7 @@ median_seconds <- function(expression_to_time) {
     elapsed[repetition] <-
       system.time(eval(expression_quoted, environment_of_call))[["elapsed"]]
   }
-  median(elapsed)
+  c(median = median(elapsed), min = min(elapsed))
 }
 
 simulate_linear <- function(n, p, s, beta_size, rho, seed) {
@@ -74,10 +74,15 @@ logistic_settings <- list(
   huge_p  = list(n = 400, p = 10000, s = 5, beta_size = 2, seed = 444)
 )
 
+# TIMING_WHAT is a regular expression; only the matching measurements run.
+what_pattern <- Sys.getenv("TIMING_WHAT", "")
+wanted <- function(what) what_pattern == "" || grepl(what_pattern, what)
+
 rows <- list()
 add_row <- function(what, setting, seconds, iterations = NA_real_) {
   rows[[length(rows) + 1]] <<- data.frame(
-    what = what, setting = setting, seconds = seconds, iterations = iterations
+    what = what, setting = setting, seconds = seconds[["median"]],
+    min_seconds = seconds[["min"]], iterations = iterations
   )
 }
 
@@ -91,46 +96,60 @@ for (name in if (only == "logistic") character(0) else names(linear_settings)) {
   Y_c <- Y - mean(Y)
   initials <- get.initials(X_cs, Y_c)
 
-  seconds <- median_seconds(
-    fit <- spexvb:::fit_linear_alpha_remap(
-      X_cs, Y_c, initials$mu_0, initials$omega_0, initials$c_pi_0,
-      initials$d_pi_0, 1, 1000, 400, initials$tau_e, initials$update_order,
-      1000, 1e-5
+  if (wanted("loop: spexvb")) {
+    seconds <- median_seconds(
+      fit <- spexvb:::fit_linear_alpha_remap(
+        X_cs, Y_c, initials$mu_0, initials$omega_0, initials$c_pi_0,
+        initials$d_pi_0, 1, 1000, 400, initials$tau_e, initials$update_order,
+        1000, 1e-5
+      )
     )
-  )
-  add_row("loop: spexvb", name, seconds, fit$iterations)
+    add_row("loop: spexvb", name, seconds, fit$iterations)
+  }
 
-  seconds <- median_seconds(
-    fit <- spexvb:::fit_linear_gamma_hierarchy(
-      X_cs, Y_c, initials$mu_0, initials$omega_0, initials$c_pi_0,
-      initials$d_pi_0, 0.1, 1, initials$tau_e, initials$update_order,
-      1000, 1e-5
+  if (wanted("loop: hspvb")) {
+    seconds <- median_seconds(
+      fit <- spexvb:::fit_linear_gamma_hierarchy(
+        X_cs, Y_c, initials$mu_0, initials$omega_0, initials$c_pi_0,
+        initials$d_pi_0, 0.1, 1, initials$tau_e, initials$update_order,
+        1000, 1e-5
+      )
     )
-  )
-  add_row("loop: hspvb", name, seconds, fit$iterations)
+    add_row("loop: hspvb", name, seconds, fit$iterations)
+  }
 
-  seconds <- median_seconds(fit <- spexvb(X, Y))
-  add_row("spexvb()", name, seconds, fit$iterations)
-  seconds <- median_seconds(fit <- hspvb(X, Y))
-  add_row("hspvb()", name, seconds, fit$iterations)
+  if (wanted("spexvb()")) {
+    seconds <- median_seconds(fit <- spexvb(X, Y))
+    add_row("spexvb()", name, seconds, fit$iterations)
+  }
+  if (wanted("hspvb()")) {
+    seconds <- median_seconds(fit <- hspvb(X, Y))
+    add_row("hspvb()", name, seconds, fit$iterations)
+  }
 
-  seconds <- median_seconds(fit <- spexvb(
-    X, Y, mu_0 = initials$mu_0, omega_0 = initials$omega_0,
-    c_pi_0 = initials$c_pi_0, d_pi_0 = initials$d_pi_0,
-    tau_e = initials$tau_e, update_order = initials$update_order
-  ))
-  add_row("spexvb(), initial values given", name, seconds, fit$iterations)
+  if (wanted("spexvb(), initial values given")) {
+    seconds <- median_seconds(fit <- spexvb(
+      X, Y, mu_0 = initials$mu_0, omega_0 = initials$omega_0,
+      c_pi_0 = initials$c_pi_0, d_pi_0 = initials$d_pi_0,
+      tau_e = initials$tau_e, update_order = initials$update_order
+    ))
+    add_row("spexvb(), initial values given", name, seconds, fit$iterations)
+  }
 
   if (name %in% c("small_p", "sparse", "large_p")) {
-    seconds <- median_seconds(
-      fit <- cv.spexvb.fit(k = 5, X = X, Y = Y, verbose = FALSE,
-                           parallel = FALSE)
-    )
-    add_row("cv.spexvb.fit()", name, seconds, fit$iterations)
-    seconds <- median_seconds(
-      cv.spexvb(k = 5, X = X, Y = Y, verbose = FALSE, parallel = FALSE)
-    )
-    add_row("cv.spexvb()", name, seconds)
+    if (wanted("cv.spexvb.fit()")) {
+      seconds <- median_seconds(
+        fit <- cv.spexvb.fit(k = 5, X = X, Y = Y, verbose = FALSE,
+                             parallel = FALSE)
+      )
+      add_row("cv.spexvb.fit()", name, seconds, fit$iterations)
+    }
+    if (wanted("cv.spexvb()")) {
+      seconds <- median_seconds(
+        cv.spexvb(k = 5, X = X, Y = Y, verbose = FALSE, parallel = FALSE)
+      )
+      add_row("cv.spexvb()", name, seconds)
+    }
   }
 }
 
@@ -142,19 +161,27 @@ for (name in if (only == "linear") character(0) else names(logistic_settings)) {
   initials <- get.initials.logistic(X, Y)
   X_full <- cbind(1, X)
 
-  seconds <- median_seconds(
-    fit <- spexvb:::fit_logistic_alpha_remap(
-      X_full, Y, initials$mu_0, initials$omega_0, initials$c_pi_0,
-      initials$d_pi_0, initials$update_order, 1, 10, 1, 300, 1e-4
+  if (wanted("loop: logistic")) {
+    seconds <- median_seconds(
+      fit <- spexvb:::fit_logistic_alpha_remap(
+        X_full, Y, initials$mu_0, initials$omega_0, initials$c_pi_0,
+        initials$d_pi_0, initials$update_order, 1, 10, 1, 300, 1e-4
+      )
     )
-  )
-  add_row("loop: logistic", name, seconds, fit$iterations)
+    add_row("loop: logistic", name, seconds, fit$iterations)
+  }
 
-  seconds <- median_seconds(fit <- suppressMessages(spexvb.logistic(X, Y)))
-  add_row("spexvb.logistic()", name, seconds, fit$iterations)
+  if (wanted("spexvb.logistic()")) {
+    seconds <- median_seconds(fit <- suppressMessages(spexvb.logistic(X, Y)))
+    add_row("spexvb.logistic()", name, seconds, fit$iterations)
+  }
 }
 
 timing <- do.call(rbind, rows)
+if (Sys.getenv("TIMING_QUIET", "") != "") {
+  saveRDS(timing, file.path("tests", sprintf("timing_%s.rds", label)))
+  quit(status = 0)
+}
 attr(timing, "package_version") <- as.character(packageVersion("spexvb"))
 attr(timing, "date") <- Sys.time()
 attr(timing, "repetitions") <- repetitions

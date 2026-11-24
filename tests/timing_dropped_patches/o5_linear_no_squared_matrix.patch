@@ -1,0 +1,32 @@
+diff --git a/src/fit_linear_alpha_remap.cpp b/src/fit_linear_alpha_remap.cpp
+index 42cc1fc..3c7472b 100644
+--- a/src/fit_linear_alpha_remap.cpp
++++ b/src/fit_linear_alpha_remap.cpp
+@@ -34,7 +34,6 @@ Rcpp::List fit_linear_alpha_remap(
+   arma::vec half_diag = gram_diag(X);
+   arma::vec approx_mean = omega % mu;
+   arma::vec W = X * approx_mean;
+-  arma::mat X_2 = arma::square(X);
+ 
+   double a_pi = c_pi;
+   double b_pi = d_pi;
+@@ -97,7 +96,18 @@ Rcpp::List fit_linear_alpha_remap(
+     // step 2: find α(t+1)
+     // Calibration step
+     double t_YW = arma::dot(W, Y);
+-    arma::vec var_W = X_2 * (arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega);
++    // Var(W) = X_2 * var_beta, accumulated column by column from X so that
++    // the n x p matrix of squares is never stored.
++    arma::vec var_beta = arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega;
++    arma::vec var_W(n, arma::fill::zeros);
++    double* var_W_ptr = var_W.memptr();
++    for (arma::uword j = 0; j < p; ++j) {
++      const double* x_j = X.colptr(j);
++      const double var_beta_j = var_beta(j);
++      for (arma::uword i = 0; i < n; ++i) {
++        var_W_ptr[i] += var_beta_j * (x_j[i] * x_j[i]);
++      }
++    }
+     double t_W2 = arma::sum(var_W + arma::square(W));
+     W_squared_vec(t) = t_W2;
+ 

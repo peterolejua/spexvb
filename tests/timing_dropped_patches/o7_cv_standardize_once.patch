@@ -1,0 +1,171 @@
+diff --git a/R/cv.spexvb.R b/R/cv.spexvb.R
+index 1a1eb9d..49f4120 100644
+--- a/R/cv.spexvb.R
++++ b/R/cv.spexvb.R
+@@ -120,6 +120,9 @@ cv.spexvb <- function(
+ 
+   # Use %dopar% for parallel execution if a backend is registered
+   i <- current_tau_alpha <- NULL # For CRAN
++  # Local copies, so that foreach exports the internal functions to workers.
++  standardize_fold <- standardize_data
++  fit_standardized <- fit_spexvb_standardized
+   epe_test_k <- foreach(
+     i = 1:k,
+     .combine = 'rbind',
+@@ -160,6 +163,13 @@ cv.spexvb <- function(
+       seed = seed
+     )
+ 
++    # The training fold is standardized once here, as spexvb() would do it,
++    # and reused for every tau_alpha.
++    if (intercept && !standardize) {
++      warning("Setting standardize <- TRUE to calculate intercept")
++    }
++    scaled <- standardize_fold(X_train, Y_train, do_std)
++
+     `%loop_op%` <- if (parallel) foreach::`%dopar%` else foreach::`%do%`
+ 
+     if (verbose) {
+@@ -174,24 +184,23 @@ cv.spexvb <- function(
+         message(paste("Fold:", i, "tau_alpha:", current_tau_alpha))
+       }
+ 
+-      fit_spexvb <- spexvb(
+-        X = X_train,
+-        Y = Y_train,
++      # Same call that spexvb() makes; with every initial value supplied it
++      # only resets the seed.
++      grid_initials <- get.initials(
++        X = scaled$X_cs,
++        Y = scaled$Y_c,
+         mu_0 = fold_initials$mu_0,
+         omega_0 = fold_initials$omega_0,
+         c_pi_0 = fold_initials$c_pi_0,
+         d_pi_0 = fold_initials$d_pi_0,
+-        mu_alpha = mu_alpha,
+-        tau_alpha = current_tau_alpha,
+-        tau_b = tau_b,
+-        standardize = standardize,
+-        intercept = intercept,
+         tau_e = fold_initials$tau_e,
+         update_order = fold_initials$update_order,
+-        max_iter = max_iter,
+-        tol = tol,
+         seed = seed
+       )
++      fit_spexvb <- fit_standardized(
++        scaled, grid_initials, mu_alpha, current_tau_alpha, tau_b,
++        do_std, intercept, max_iter, tol
++      )
+ 
+       if (is.null(fit_spexvb) || is.null(fit_spexvb$mu) || is.null(fit_spexvb$omega)) {
+         if (verbose) {
+diff --git a/R/spexvb.R b/R/spexvb.R
+index 959ab57..b000176 100644
+--- a/R/spexvb.R
++++ b/R/spexvb.R
+@@ -53,16 +53,36 @@ spexvb <- function(
+     seed = 12376 # seed for cv.glmnet initials
+ ) {
+ 
+-  #extract problem dimensions
+-  n = nrow(X)
+-  p = ncol(X)
+-
+   #rescale data if necessary
+   if(intercept && !standardize){
+     warning("Setting standardize <- TRUE to calculate intercept")
+     standardize <- TRUE
+     }
+ 
++  scaled <- standardize_data(X, Y, standardize)
++
++  # get.initials.spexvb is in R/ directory and is automatically available
++  initials <- get.initials(
++    X = scaled$X_cs, # design matrix
++    Y = scaled$Y_c, # response vector
++    mu_0 = mu_0, # Variational Normal mean estimated beta coefficient from lasso, posterior expectation of bj|sj = 1
++    omega_0 = omega_0, # Variational probability, expectation that the coefficient from lasso is not zero, the posterior expectation of sj
++    c_pi_0 = c_pi_0, # π ∼ Beta(aπ, bπ), known/estimated
++    d_pi_0 = d_pi_0, # π ∼ Beta(aπ, bπ), known/estimated
++    tau_e = tau_e, # errors iid N(0, tau_e^{-1}), known/estimated
++    update_order = update_order,
++    seed = seed # seed for cv
++  )
++
++  fit_spexvb_standardized(
++    scaled, initials, mu_alpha, tau_alpha, tau_b,
++    standardize, intercept, max_iter, tol
++  )
++}
++
++# Centers Y and centers and scales X as spexvb() needs them, and keeps the
++# quantities that undo the scaling. cv.spexvb() calls it once per fold.
++standardize_data <- function(X, Y, standardize) {
+   if (standardize){
+     X_means <- colMeans(X)
+     sigma_estimate <- sqrt(colMeans(X^2) - X_means^2)
+@@ -72,23 +92,42 @@ spexvb <- function(
+     Y_c <- Y - Y_mean
+ 
+   } else {
++    X_means <- NULL
++    sigma_estimate <- NULL
++    Y_mean <- NULL
+     X_cs = X
+     Y_c = Y
+   }
+ 
+-
+-  # get.initials.spexvb is in R/ directory and is automatically available
+-  initials <- get.initials(
+-    X = X_cs, # design matrix
+-    Y = Y_c, # response vector
+-    mu_0 = mu_0, # Variational Normal mean estimated beta coefficient from lasso, posterior expectation of bj|sj = 1
+-    omega_0 = omega_0, # Variational probability, expectation that the coefficient from lasso is not zero, the posterior expectation of sj
+-    c_pi_0 = c_pi_0, # π ∼ Beta(aπ, bπ), known/estimated
+-    d_pi_0 = d_pi_0, # π ∼ Beta(aπ, bπ), known/estimated
+-    tau_e = tau_e, # errors iid N(0, tau_e^{-1}), known/estimated
+-    update_order = update_order,
+-    seed = seed # seed for cv
++  list(
++    X_cs = X_cs,
++    Y_c = Y_c,
++    X_means = X_means,
++    sigma_estimate = sigma_estimate,
++    Y_mean = Y_mean,
++    column_sums_of_squares = colSums(X_cs^2)
+   )
++}
++
++# Runs the C++ loop on data that standardize_data() prepared and puts the
++# estimates back on the scale of the original X.
++fit_spexvb_standardized <- function(
++    scaled,
++    initials,
++    mu_alpha,
++    tau_alpha,
++    tau_b,
++    standardize,
++    intercept,
++    max_iter,
++    tol
++) {
++  X_cs <- scaled$X_cs
++  Y_c <- scaled$Y_c
++  X_means <- scaled$X_means
++  sigma_estimate <- scaled$sigma_estimate
++  Y_mean <- scaled$Y_mean
++  p <- ncol(X_cs)
+ 
+   mu_0 = initials$mu_0
+   omega_0 = initials$omega_0
+@@ -136,7 +175,7 @@ spexvb <- function(
+       # sigma_j^2 = 1 / (tau_e * (x_j'x_j + tau_b)); valid at convergence,
+       # where the global alpha has settled to 1. The marginal posterior SD of
+       # beta_j is sqrt(omega*sigma^2 + omega*(1 - omega)*mu^2).
+-      sigma_cs <- 1 / sqrt(tau_e * (colSums(X_cs^2) + approximate_posterior$tau_b))
++      sigma_cs <- 1 / sqrt(tau_e * (scaled$column_sums_of_squares + approximate_posterior$tau_b))
+       if (standardize) sigma_cs / sigma_estimate else sigma_cs
+     },
+     omega_0 = omega_0,

@@ -64,12 +64,12 @@ Rcpp::List fit_linear_gamma_hierarchy(
     for (arma::uword k = 0; k < p; ++k) {
       arma::uword j = update_order(k);
 
-      W -= approx_mean(j) * X.col(j);
+      double x_dot_W = remove_and_dot(X.colptr(j), W.memptr(), approx_mean(j), X.n_rows);
 
       double sigma_j = sigma(j);
       double sigma_j_sq = sigma_j * sigma_j;
 
-      mu(j) = tau_e * sigma_j_sq * (YX_vec(j) - arma::dot(X.col(j), W));
+      mu(j) = tau_e * sigma_j_sq * (YX_vec(j) - x_dot_W);
 
       double mu_over_sigma = mu(j) / sigma_j;
       omega(j) = sigmoid(

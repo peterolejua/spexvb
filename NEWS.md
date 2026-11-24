@@ -8,6 +8,20 @@
   coefficient (length `p`). The marginal posterior SD of `beta_j` is
   `sqrt(omega*sigma^2 + omega*(1 - omega)*mu^2)`.
 
+### Performance
+
+* `spexvb.logistic()`: the C++ loop computes the variance of the linear
+  predictor with one matrix-vector product per iteration instead of three, and
+  updates the linear predictor once per coordinate instead of twice. The loop
+  is 1.40 to 1.53 times faster for `p` between 500 and 10000.
+* `spexvb()` and `hspvb()`: the coordinate update removes a predictor from the
+  linear predictor and computes its inner product in one pass. The loops are
+  1.08 to 1.24 times faster.
+* The initial values from `glmnet` take most of the run time of `spexvb()` and
+  `hspvb()` and are unchanged, so the gain for a whole call is smaller.
+* All outputs agree with the previous code within 1e-8 on 73 seeded reference
+  fits (`p` from 20 to 20000), with identical iteration counts.
+
 ### Fixes
 
 * `get.initials()` now respects a user-supplied `tau_e` instead of always
