@@ -60,13 +60,15 @@ Rcpp::List fit_logistic_alpha_remap(
     for (arma::uword k = 0; k < mu.n_elem; ++k) {
       arma::uword j = update_order(k);
 
-      W -= approx_mean(j) * X.col(j);
-
       double sigma_j = sigma(j);
       double sigma_j_sq = sigma_j * sigma_j;
 
-      mu(j) = sigma_j_sq *
-        (YX_vec(j) - 2 * arma::dot(eta_hyp % X.col(j), W));
+      // sum_i eta_hyp_i x_ij (W_i - m_j x_ij) =
+      //   sum_i eta_hyp_i x_ij W_i - m_j coef_sq_j,
+      // so W is updated once per coordinate instead of twice.
+      double x_dot_partial = arma::dot(eta_hyp % X.col(j), W) -
+        approx_mean(j) * coef_sq(j);
+      mu(j) = sigma_j_sq * (YX_vec(j) - 2 * x_dot_partial);
 
       if (j > 0) {
         double mu_over_sigma = mu(j) / sigma_j;
@@ -74,8 +76,9 @@ Rcpp::List fit_logistic_alpha_remap(
           0.5 * mu_over_sigma * mu_over_sigma);
       }
 
-      approx_mean(j) = omega(j) * mu(j);
-      W += approx_mean(j) * X.col(j);
+      double new_mean = omega(j) * mu(j);
+      W += (new_mean - approx_mean(j)) * X.col(j);
+      approx_mean(j) = new_mean;
     }
 
     // implements equation (32) of the paper
