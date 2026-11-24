@@ -21,6 +21,8 @@ suppressPackageStartupMessages(library(spexvb))
 foreach::registerDoSEQ()
 
 repetitions <- 5
+# TIMING_ONLY=linear or TIMING_ONLY=logistic times one family only.
+only <- Sys.getenv("TIMING_ONLY", "")
 
 median_seconds <- function(expression_to_time) {
   expression_quoted <- substitute(expression_to_time)
@@ -79,7 +81,7 @@ add_row <- function(what, setting, seconds, iterations = NA_real_) {
   )
 }
 
-for (name in names(linear_settings)) {
+for (name in if (only == "logistic") character(0) else names(linear_settings)) {
   message("linear: ", name)
   data <- do.call(simulate_linear, linear_settings[[name]])
   X <- data$X
@@ -132,7 +134,7 @@ for (name in names(linear_settings)) {
   }
 }
 
-for (name in names(logistic_settings)) {
+for (name in if (only == "linear") character(0) else names(logistic_settings)) {
   message("logistic: ", name)
   data <- do.call(simulate_logistic, logistic_settings[[name]])
   X <- data$X
@@ -162,8 +164,10 @@ options(width = 160)
 baseline_file <- file.path("tests", "timing_baseline.rds")
 if (label != "baseline" && file.exists(baseline_file)) {
   baseline <- readRDS(baseline_file)
-  stopifnot(identical(baseline$what, timing$what),
-            identical(baseline$setting, timing$setting))
+  rows_in_baseline <- match(paste(timing$what, timing$setting),
+                            paste(baseline$what, baseline$setting))
+  stopifnot(!anyNA(rows_in_baseline))
+  baseline <- baseline[rows_in_baseline, ]
   timing$baseline_seconds <- baseline$seconds
   timing$speedup <- round(baseline$seconds / timing$seconds, 2)
   timing$same_iterations <- mapply(identical, baseline$iterations,

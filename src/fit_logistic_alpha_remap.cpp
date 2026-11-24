@@ -79,16 +79,16 @@ Rcpp::List fit_logistic_alpha_remap(
     }
 
     // implements equation (32) of the paper
-    eta = arma::sqrt(
-      X_2 * (omega % (arma::square(mu) + arma::square(sigma))) +
-        arma::square(W) - X_2 * arma::square(approx_mean));
+    // E[W_i^2] = Var(W_i) + E[W_i]^2 is both eta^2 and the quantity the
+    // calibration step needs, so one product with X_2 serves both.
+    arma::vec t_W2 = X_2 * (arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega) +
+      arma::square(W);
+    eta = arma::sqrt(t_W2);
     eta_hyp = 0.25 * arma::tanh(0.5 * eta) / arma::clamp(eta, 1e-10, arma::datum::inf);
 
     // step 2: find α(t+1)
     // Calibration step
     double t_YW = arma::dot(W, Y);
-    arma::vec var_W = X_2 * (arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega);
-    arma::vec t_W2 = var_W + arma::square(W);
     W_squared_vec(t) = arma::sum(t_W2);
 
     alpha = (t_YW + tau_alpha*mu_alpha) / (2 * arma::dot(eta_hyp, t_W2) + tau_alpha);
