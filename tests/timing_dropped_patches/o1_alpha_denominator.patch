@@ -1,0 +1,25 @@
+diff --git a/src/fit_linear_alpha_remap.cpp b/src/fit_linear_alpha_remap.cpp
+index e37098a..41df772 100644
+--- a/src/fit_linear_alpha_remap.cpp
++++ b/src/fit_linear_alpha_remap.cpp
+@@ -34,7 +34,6 @@ Rcpp::List fit_linear_alpha_remap(
+   arma::vec half_diag = gram_diag(X);
+   arma::vec approx_mean = omega % mu;
+   arma::vec W = X * approx_mean;
+-  arma::mat X_2 = arma::square(X);
+ 
+   double a_pi = c_pi;
+   double b_pi = d_pi;
+@@ -97,8 +96,10 @@ Rcpp::List fit_linear_alpha_remap(
+     // step 2: find α(t+1)
+     // Calibration step
+     double t_YW = arma::dot(W, Y);
+-    arma::vec var_W = X_2 * (arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega);
+-    double t_W2 = arma::sum(var_W + arma::square(W));
++    // sum_i Var(W_i) = sum_j ||x_j||^2 Var(beta_j), so the n x p product
++    // with the squared design matrix is not needed.
++    arma::vec var_beta = arma::square(mu) % omega % (1 - omega) + sigma % sigma % omega;
++    double t_W2 = arma::dot(half_diag, var_beta) + arma::dot(W, W);
+     W_squared_vec(t) = t_W2;
+ 
+     alpha_diff = alpha;
