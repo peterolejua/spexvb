@@ -1,0 +1,140 @@
+Failed to connect to system scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+Warning message:
+In system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1 and error message 'Function not implemented'
+Loading required package: Matrix
+Loaded glmnet 5.0
+
+--- A1 iterations: reported count versus sweeps really run ---
+reported iterations: 16  converged: TRUE  length(alpha_vec): 16 
+max_iter = iterations     -> converged: FALSE  iterations: 16 
+max_iter = iterations + 1 -> converged: TRUE  iterations: 16  identical mu to full fit: TRUE 
+
+--- A2 alpha: returned alpha versus the alpha of the last sweep ---
+fit$alpha: 1.00000022838494 
+alpha_vec of the run capped at iterations + 1 (not converged flag = FALSE ), last two:
+[1] 1.00000055855644 1.00000022838494
+
+--- A3 max_iter = 0 ---
+ERROR: Col::subvec(): indices out of bounds or incorrectly used 
+
+--- A3 hspvb max_iter = 0 ---
+ERROR: Col::subvec(): indices out of bounds or incorrectly used 
+
+--- A3 logistic max_iter = 0 ---
+List of 3
+ $ iterations: num 0
+ $ converged : logi FALSE
+ $ alpha     : num 1
+
+--- A4 type of beta, mu, omega ---
+spexvb intercept=TRUE : beta numeric dim NULL names: beta0   
+spexvb intercept=FALSE: beta matrix dim c(200L, 1L) 
+hspvb  intercept=FALSE: beta matrix dim c(200L, 1L) 
+logistic: mu dim c(201L, 1L)  omega dim c(201L, 1L)  sigma dim c(201L, 1L)  length(beta) 201 
+logistic: length(convg_crit_vec) 300  iterations 24  names: beta mu omega sigma alpha tau_alpha tau_b converged iterations required_loop convg_crit_vec 
+
+--- A5 output names of the three fitting functions ---
+spexvb  : converged tau_alpha tau_b_0 tau_b tau_e mu_0 mu sigma omega_0 omega beta c_pi_0 c_pi_p d_pi_0 d_pi_p alpha_vec alpha iterations convergence_criterion update_order 
+hspvb   : converged a_prior_tau_b b_prior_tau_b tau_b_post_a tau_b_post_b tau_b tau_b_vec tau_e mu omega beta c_pi_0 c_pi_p d_pi_0 d_pi_p iterations convergence_criterion update_order 
+logistic: beta mu omega sigma alpha tau_alpha tau_b converged iterations required_loop convg_crit_vec 
+
+--- B1 small p with many signals: d_pi_0 = p - c_pi_0 ---
+c_pi_0: 31.3257  d_pi_0: -11.3257 
+NaN in omega: 20 of 20; NaN in beta: 21  converged: FALSE  iterations: 1000 
+ERROR: Col::subvec(): indices out of bounds or incorrectly used 
+
+--- B2 constant column in X ---
+ERROR: x has missing values; consider using makeX() to impute them 
+
+--- B3 intercept = TRUE with standardize = FALSE ---
+WARNING: Setting standardize <- TRUE to calculate intercept 
+
+--- B4 data frame X ---
+
+--- B4 Y of the wrong length ---
+ERROR: number of observations in y (99) not equal to the number of rows of x (100) 
+
+--- B4 NA in X ---
+ERROR: x has missing values; consider using makeX() to impute them 
+
+--- B4 update_order 1-indexed (1..p) ---
+ERROR: Mat::col(): index out of bounds 
+
+--- C1 no parallel backend registered (fresh R process) ---
+Failed to connect to system scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+Warning message:
+In system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1 and error message 'Function not implemented'
+Loading required package: Matrix
+Loaded glmnet 5.0
+Warning message:
+executing %dopar% sequentially: no parallel backend registered 
+
+--- C2 the functions reset the user's random number stream ---
+runif(1) after spexvb(): 0.298628  after get.initials alone with seed 12376: 0.298628 
+
+--- D1 cv.spexvb with max_iter = 100 (double) ---
+ERROR: Error Message: max_iter must be a positive whole number 
+
+--- D1 cv.spexvb with k = 2 ---
+ERROR: The number of folds must be greater than two. 
+
+--- D1 cv.spexvb with one tau_alpha ---
+ERROR: Need more than one value of tau_alpha for cross validation. 
+
+--- D1 cv.spexvb with tau_alpha = NULL ---
+Loading required package: ggplot2
+Loading required package: lattice
+ERROR: task 1 failed - "attempt to set an attribute on NULL" 
+
+--- D2 cv.spexvb.fit versus spexvb at the selected tau_alpha ---
+selected tau_alpha: 0 
+max |mu_0 difference|: 0.356775 
+tau_e: cv.spexvb.fit 0.818355  spexvb 1.07024 
+max |beta difference|: 0.200486 
+iterations: cv.spexvb.fit 100  spexvb 100 
+same update_order: FALSE 
+CVE from cv.spexvb (initial values per fold):
+       0     1000    10000    1e+05    1e+06    1e+07 
+ 1.00055 16.76035 19.58495 19.81605 19.83856 19.84080 
+CVE inside cv.spexvb.fit (full-data initial values in every fold):
+       0     1000    10000    1e+05    1e+06    1e+07 
+ 1.04162 18.27409 20.28176 20.47819 20.49765 20.49960 
+selected tau_alpha: cv.spexvb 0  inside cv.spexvb.fit 0 
+
+--- D3 cv.spexvb(parallel = FALSE) in a fresh R process, no backend ---
+Failed to connect to system scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+Warning message:
+In system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1 and error message 'Function not implemented'
+Loading required package: Matrix
+Loaded glmnet 5.0
+Loading required package: ggplot2
+Loading required package: lattice
+Warning message:
+executing %dopar% sequentially: no parallel backend registered 
+
+--- E1 logistic: user-supplied initial values ---
+mu_0 supplied alone is kept: FALSE  equals the lasso value instead: TRUE 
+omega_0 supplied alone is kept: FALSE 
+priors and omega_0 supplied, mu_0 not: mu_0 is NULL: TRUE  update_order is NULL: TRUE 
+ERROR: Not compatible with requested type: [type=NULL; target=double]. 
+
+--- E2 logistic: Y not coded 0/1 ---
+ran without error; converged: TRUE 
+
+--- E3 logistic: restart messages ---
+tau_alpha argument default 10; returned tau_alpha: 10  required_loop: FALSE 
+
+--- F1 hspvb defaults in the code ---
+$a_prior_tau_b
+[1] 0.1
+
+$b_prior_tau_b
+[1] 1
+
+
+--- F2 alpha convergence constant p1 = 1/2 in C++ is integer division ---
+In C++ 1/2 == 0, so abs(alpha_diff * p1) <= 0.1 is always TRUE.
+Checked by reading src/fit_linear_alpha_remap.cpp:54 and :132.

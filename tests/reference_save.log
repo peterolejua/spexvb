@@ -1,0 +1,97 @@
+Failed to connect to system scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+Warning message:
+In system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1 and error message 'Function not implemented'
+linear: small_p
+Loading required package: Matrix
+Loaded glmnet 5.0
+cv: small_p
+Loading required package: ggplot2
+Loading required package: lattice
+linear: low_dim
+linear: sparse
+cv: sparse
+linear: dense
+linear: correlated
+linear: large_p
+cv: large_p
+linear: huge_p
+logistic: small_p
+logistic: mid_p
+logistic: large_p
+logistic: huge_p
+Saved 73 fits to tests/reference_v0.1.0.9001.rds
+            get.initials/small_p                   spexvb/small_p 
+                              NA                                8 
+                   hspvb/small_p       spexvb_tau_alpha_0/small_p 
+                              82                              774 
+              spexvb_raw/small_p                hspvb_raw/small_p 
+                               8                               81 
+     spexvb_no_intercept/small_p       spexvb_known_tau_e/small_p 
+                               8                                8 
+       spexvb_max_iter_5/small_p           spexvb_tau_b_1/small_p 
+                               5                              269 
+   spexvb_given_initials/small_p     hspvb_given_initials/small_p 
+                               8                               44 
+               cv.spexvb/small_p          cv.spexvb_dopar/small_p 
+                              NA                               NA 
+           cv.spexvb.fit/small_p             get.initials/low_dim 
+                             100                               NA 
+                  spexvb/low_dim                    hspvb/low_dim 
+                              48                              136 
+      spexvb_tau_alpha_0/low_dim              get.initials/sparse 
+                            1000                               NA 
+                   spexvb/sparse                     hspvb/sparse 
+                             424                              564 
+       spexvb_tau_alpha_0/sparse                spexvb_raw/sparse 
+                            1000                              102 
+                hspvb_raw/sparse       spexvb_no_intercept/sparse 
+                             562                              424 
+       spexvb_known_tau_e/sparse         spexvb_max_iter_5/sparse 
+                             379                                5 
+           spexvb_tau_b_1/sparse     spexvb_given_initials/sparse 
+                             960                              146 
+     hspvb_given_initials/sparse                 cv.spexvb/sparse 
+                             364                               NA 
+          cv.spexvb_dopar/sparse             cv.spexvb.fit/sparse 
+                              NA                              100 
+              get.initials/dense                     spexvb/dense 
+                              NA                                5 
+                     hspvb/dense         spexvb_tau_alpha_0/dense 
+                            1000                               47 
+         get.initials/correlated                spexvb/correlated 
+                              NA                               47 
+                hspvb/correlated    spexvb_tau_alpha_0/correlated 
+                             237                              336 
+           spexvb_raw/correlated             hspvb_raw/correlated 
+                              90                              177 
+  spexvb_no_intercept/correlated    spexvb_known_tau_e/correlated 
+                              47                               47 
+    spexvb_max_iter_5/correlated        spexvb_tau_b_1/correlated 
+                               5                             1000 
+spexvb_given_initials/correlated  hspvb_given_initials/correlated 
+                             119                              232 
+            get.initials/large_p                   spexvb/large_p 
+                              NA                              631 
+                   hspvb/large_p       spexvb_tau_alpha_0/large_p 
+                             653                              696 
+               cv.spexvb/large_p          cv.spexvb_dopar/large_p 
+                              NA                               NA 
+           cv.spexvb.fit/large_p              get.initials/huge_p 
+                             100                               NA 
+                   spexvb/huge_p                     hspvb/huge_p 
+                             450                              505 
+       spexvb_tau_alpha_0/huge_p    get.initials.logistic/small_p 
+                            1000                               NA 
+         spexvb.logistic/small_p  spexvb.logistic_tau_b_4/small_p 
+                              44                               15 
+     get.initials.logistic/mid_p            spexvb.logistic/mid_p 
+                              NA                               35 
+   spexvb.logistic_tau_b_4/mid_p    get.initials.logistic/large_p 
+                              25                               NA 
+         spexvb.logistic/large_p  spexvb.logistic_tau_b_4/large_p 
+                             111                               26 
+    get.initials.logistic/huge_p           spexvb.logistic/huge_p 
+                              NA                               32 
+  spexvb.logistic_tau_b_4/huge_p 
+                              20 

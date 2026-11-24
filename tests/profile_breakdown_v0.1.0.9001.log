@@ -1,0 +1,86 @@
+Failed to connect to system scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+Warning message:
+In system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1 and error message 'Function not implemented'
+linear: small_p
+Loading required package: Matrix
+Loaded glmnet 5.0
+linear: sparse
+linear: correlated
+linear: large_p
+linear: huge_p
+logistic: mid_p
+logistic: huge_p
+cross-validation profile
+Warning message:
+In Rprof(profile_file, interval = 0.005) :
+  interval too short for this platform, using '0.010000'
+Loading required package: ggplot2
+Loading required package: lattice
+    setting   n     p spexvb_total standardize initials_total lasso_cv ridge_cv spexvb_loop spexvb_iterations sigma_output hspvb_total hspvb_loop hspvb_iterations
+    small_p 100    20        0.053       0.000          0.053    0.024    0.026       0.000                 8        0.000       0.053      0.000               82
+     sparse 200   500        0.293       0.001          0.240    0.072    0.168       0.056               424        0.000       0.296      0.060              564
+ correlated 200  1000        0.406       0.002          0.413    0.138    0.290       0.013                47        0.000       0.459      0.051              237
+    large_p 300  5000        3.702       0.015          2.431    0.413    1.884       1.246               631        0.003       3.538      1.005              653
+     huge_p 400 20000       16.823       0.091         10.378    2.439    8.033       6.346               450        0.014      16.497      6.047              505
+ setting   n     p logistic_total initials_total one_loop one_loop_iterations restarts
+   mid_p 200   500          0.109          0.105    0.007                  35        0
+  huge_p 400 10000          1.653          1.214    0.286                  32        0
+cv.spexvb.fit, sparse setting, median seconds: 0.452 
+                         total.time total.pct self.time self.pct
+"cv.spexvb.fit"                1.31    100.00      0.00     0.00
+"%dopar%"                      1.08     82.44      0.00     0.00
+"e$fun"                        1.08     82.44      0.00     0.00
+"doTryCatch"                   1.07     81.68      0.00     0.00
+"tryCatch"                     1.07     81.68      0.00     0.00
+"tryCatchList"                 1.07     81.68      0.00     0.00
+"tryCatchOne"                  1.07     81.68      0.00     0.00
+"eval"                         1.04     79.39      0.00     0.00
+"cv.spexvb"                    0.65     49.62      0.00     0.00
+"get.initials"                 0.63     48.09      0.00     0.00
+"glmnet::cv.glmnet"            0.61     46.56      0.01     0.76
+"%loop_op%"                    0.61     46.56      0.00     0.00
+"cv.glmnet.raw"                0.60     45.80      0.00     0.00
+"spexvb"                       0.54     41.22      0.00     0.00
+"elnet"                        0.47     35.88      0.00     0.00
+"glmnet"                       0.47     35.88      0.00     0.00
+"fit_linear_alpha_remap"       0.45     34.35      0.45    34.35
+"elnet_exp"                    0.44     33.59      0.01     0.76
+".Call"                        0.42     32.06      0.42    32.06
+"comp"                         0.13      9.92      0.00     0.00
+"h"                            0.12      9.16      0.02     1.53
+"cmp"                          0.12      9.16      0.01     0.76
+"genCode"                      0.12      9.16      0.01     0.76
+"cmpCall"                      0.12      9.16      0.00     0.00
+"NextMethod"                   0.12      9.16      0.00     0.00
+"predict.elnet"                0.12      9.16      0.00     0.00
+"predict.glmnet"               0.12      9.16      0.00     0.00
+"predict"                      0.12      9.16      0.00     0.00
+"tryInline"                    0.12      9.16      0.00     0.00
+"buildPredmat.default"         0.09      6.87      0.00     0.00
+"buildPredmat"                 0.09      6.87      0.00     0.00
+"new"                          0.08      6.11      0.01     0.76
+"callNextMethod"               0.07      5.34      0.01     0.76
+"cb$putconst"                  0.07      5.34      0.01     0.76
+"initialize"                   0.07      5.34      0.00     0.00
+"cmpCallArgs"                  0.06      4.58      0.00     0.00
+"cmpCallSymFun"                0.06      4.58      0.00     0.00
+"cmpSymbolAssign"              0.05      3.82      0.00     0.00
+"colSums"                      0.04      3.05      0.03     2.29
+".Arith.Csparse"               0.04      3.05      0.00     0.00
+                         self.time self.pct total.time total.pct
+"fit_linear_alpha_remap"      0.45    34.35       0.45     34.35
+".Call"                       0.42    32.06       0.42     32.06
+"colSums"                     0.03     2.29       0.04      3.05
+"%*%"                         0.03     2.29       0.03      2.29
+"h"                           0.02     1.53       0.12      9.16
+"apply"                       0.02     1.53       0.03      2.29
+"aperm.default"               0.02     1.53       0.02      1.53
+"c"                           0.02     1.53       0.02      1.53
+"findCenvVar"                 0.02     1.53       0.02      1.53
+"is.data.frame"               0.02     1.53       0.02      1.53
+"length"                      0.02     1.53       0.02      1.53
+"seq.default"                 0.02     1.53       0.02      1.53
+"stopifnot"                   0.02     1.53       0.02      1.53
+"glmnet::cv.glmnet"           0.01     0.76       0.61     46.56
+"elnet_exp"                   0.01     0.76       0.44     33.59

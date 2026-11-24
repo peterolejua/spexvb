@@ -9,3 +9,7 @@
 ^tests/incremental_benchmark\.R$
 ^tests/baseline_.*\.rds$
 ^tests/incremental_baseline\.rds$
+^tests/reference_.*$
+^tests/profile_.*$
+^tests/timing_.*$
+^tests/audit_.*$
