@@ -70,5 +70,6 @@ stopCluster(cl)
 
 If you use this package in your research, please cite:\
 \
-Olejua, P., Saha, E., Ghosal, R., Bai, R., & McLain, A. (2026). Parameter Expanded Variational Bayes for Well-Calibrated High-Dimensional Linear Regression with Spike-and-Slab Priors. *Statistics and Computing*, Under Revision.
-[Preprint DOI: 10.21203/rs.3.rs-7208847/v1](https://doi.org/10.21203/rs.3.rs-7208847/v1)
+Olejua, P., Saha, E., Ghosal, R., Bai, R., & McLain, A. (2026). Parameter Expanded Variational Bayes for Well-Calibrated High-Dimensional Linear Regression with Spike-and-Slab Priors. *Statistics and Computing*, in press.
+[DOI: 10.1007/s11222-026-11069-3](https://doi.org/10.1007/s11222-026-11069-3)
+(the link becomes active when the article is online)
