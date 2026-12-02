@@ -21,6 +21,18 @@
   `hspvb()` and are unchanged, so the gain for a whole call is smaller.
 * All outputs agree with the previous code within 1e-8 on 73 seeded reference
   fits (`p` from 20 to 20000), with identical iteration counts.
+* Compared with the CRAN release 0.1.0: the linear loops no longer compute the
+  unused `p` by `p` matrix `X'X`, and they sum the inclusion probabilities once
+  per iteration instead of once per coordinate. The cost of an iteration goes
+  from order `np + p^2` to order `np`. In one timing round, `spexvb()` was 3.0
+  times faster at `p = 5000` and 7.6 times faster at `p = 20000`, `hspvb()` 2.9
+  and 5.0 times, and `cv.spexvb()` 5.9 times at `p = 500` and 9.6 times at
+  `p = 5000`. For `p` up to 200 the run time is unchanged, because the initial
+  values from `glmnet` take most of it.
+* Compared with 0.1.0 on the same 73 fits, coefficients agree within 1.3e-10
+  and inclusion probabilities within 1.2e-9. The exceptions are calls that
+  pass `tau_e`, which differ because of the fix below. The iteration count of
+  `spexvb()` differs by 1 to 5 in four fits.
 
 ### Fixes
 
