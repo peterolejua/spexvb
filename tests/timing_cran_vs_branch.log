@@ -1,0 +1,47 @@
+                           what    setting cran_seconds branch_seconds speedup cran_iter branch_iter
+                cv.spexvb.fit()    small_p        0.105          0.101    1.04       100         100
+                cv.spexvb.fit()     sparse        0.951          0.471    2.02       100         100
+                cv.spexvb.fit()    large_p       74.100          6.790   10.92       100         100
+                    cv.spexvb()    small_p        1.870          0.345    5.41        NA          NA
+                    cv.spexvb()     sparse        8.440          1.440    5.88        NA          NA
+                    cv.spexvb()    large_p      133.000         13.800    9.60        NA          NA
+                        hspvb()    small_p        0.058          0.058    1.00        82          82
+                        hspvb()    low_dim        0.254          0.263    0.97       136         136
+                        hspvb()     sparse        0.355          0.303    1.17       564         564
+                        hspvb() correlated        0.577          0.475    1.21       237         237
+                        hspvb()    large_p        9.590          3.310    2.90       653         653
+                        hspvb()     huge_p       76.500         15.400    4.97       505         505
+                    loop: hspvb    small_p        0.000          0.000     NaN        82          82
+                    loop: hspvb    low_dim        0.016          0.011    1.45       136         136
+                    loop: hspvb     sparse        0.112          0.050    2.24       564         564
+                    loop: hspvb correlated        0.135          0.044    3.07       237         237
+                    loop: hspvb    large_p        6.750          0.916    7.37       653         653
+                    loop: hspvb     huge_p       66.200          4.960   13.33       505         505
+                 loop: logistic    small_p        0.001          0.001    1.00        44          44
+                 loop: logistic      mid_p        0.010          0.006    1.67        35          35
+                 loop: logistic    large_p        0.171          0.086    1.99       111         111
+                 loop: logistic     huge_p        0.512          0.190    2.69        32          32
+                   loop: spexvb    small_p        0.000          0.000     NaN         8           8
+                   loop: spexvb    low_dim        0.014          0.006    2.33        48          48
+                   loop: spexvb     sparse        0.116          0.048    2.42       420         424
+                   loop: spexvb correlated        0.083          0.012    6.92        47          47
+                   loop: spexvb    large_p        9.310          1.530    6.09       639         631
+                   loop: spexvb     huge_p      109.000          5.390   20.30       450         450
+              spexvb.logistic()    small_p        0.037          0.038    0.97        44          44
+              spexvb.logistic()      mid_p        0.113          0.110    1.03        35          35
+              spexvb.logistic()    large_p        0.468          0.372    1.26       111         111
+              spexvb.logistic()     huge_p        1.970          1.690    1.17        32          32
+                       spexvb()    small_p        0.059          0.062    0.95         8           8
+                       spexvb()    low_dim        0.256          0.257    1.00        48          48
+                       spexvb()     sparse        0.358          0.308    1.16       423         424
+                       spexvb() correlated        0.552          0.443    1.25        47          47
+                       spexvb()    large_p       12.000          3.980    3.01       636         631
+                       spexvb()     huge_p      121.000         15.900    7.64       450         450
+ spexvb(), initial values given    small_p        0.001          0.001    1.00         8           8
+ spexvb(), initial values given    low_dim        0.016          0.007    2.29        48          48
+ spexvb(), initial values given     sparse        0.116          0.050    2.32       416         424
+ spexvb(), initial values given correlated        0.083          0.014    5.93        47          47
+ spexvb(), initial values given    large_p        9.340          1.420    6.59       636         631
+ spexvb(), initial values given     huge_p      107.000          5.980   17.97       450         450
+total seconds per pass (median x 1): 752.594 86.648 
+R version 4.6.2 (2026-10-29) /usr/lib/libblas.so.3.12.0 2026-12-02 13:22:52 
