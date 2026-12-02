@@ -4,6 +4,7 @@
 ##   Rscript tests/reference_fits.R save               # write the reference
 ##   Rscript tests/reference_fits.R compare            # installed package
 ##   Rscript tests/reference_fits.R compare <library>  # package in <library>
+##   Rscript tests/reference_fits.R save <library> <file>  # other version, own file
 ##
 ## "compare" refits everything and checks each output element against the
 ## reference with all.equal(tolerance = 1e-8), and requires identical
@@ -22,7 +23,11 @@ suppressPackageStartupMessages(library(spexvb))
 # deterministic and silent.
 foreach::registerDoSEQ()
 
-reference_file <- file.path("tests", "reference_v0.1.0.9001.rds")
+reference_file <- if (length(arguments) >= 3) {
+  arguments[[3]]
+} else {
+  file.path("tests", "reference_v0.1.0.9001.rds")
+}
 tolerance <- 1e-8
 
 simulate_linear <- function(n, p, s, beta_size, rho, seed) {
